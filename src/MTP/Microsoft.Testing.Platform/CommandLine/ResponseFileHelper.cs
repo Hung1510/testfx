@@ -42,7 +42,8 @@ internal static class ResponseFileHelper
         {
             errors.Add(string.Format(CultureInfo.InvariantCulture, PlatformResources.CommandLineParserResponseFileNotFound, readContext.DiagnosticPath));
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        // ArgumentException and NotSupportedException come from Path.GetFullPath for an empty ('@') or malformed path.
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
             errors.Add(
                 string.Format(

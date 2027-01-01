@@ -10,6 +10,41 @@ namespace Microsoft.Testing.Platform.UnitTests;
 public sealed class ResponseFileHelperTests
 {
     // TryReadResponseFile tests
+    // https://github.com/microsoft/testfx/issues/13247
+    [TestMethod]
+    public void TryReadResponseFile_EmptyPath_ReturnsFalseAndAddsError()
+    {
+        var errors = new List<string>();
+
+        bool result = ResponseFileHelper.TryReadResponseFile(string.Empty, errors, out string[]? args);
+
+        Assert.IsFalse(result);
+        Assert.IsNull(args);
+        Assert.HasCount(1, errors);
+    }
+
+    // https://github.com/microsoft/testfx/issues/13247
+    [TestMethod]
+    public void TryReadResponseFile_NestedBareAt_ReturnsFalseAndAddsError()
+    {
+        string path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, "--option1" + Environment.NewLine + "@");
+            var errors = new List<string>();
+
+            bool result = ResponseFileHelper.TryReadResponseFile(path, errors, out string[]? args);
+
+            Assert.IsFalse(result);
+            Assert.IsNull(args);
+            Assert.HasCount(1, errors);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     [TestMethod]
     public void TryReadResponseFile_FileNotFound_ReturnsFalseAndAddsError()
     {
